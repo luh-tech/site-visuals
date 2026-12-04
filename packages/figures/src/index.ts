@@ -3,7 +3,7 @@
  *
  *   render(figure, data, theme) -> SVG string
  *
- * A figure record (schema-registry content/figure) is drawn the same on every surface: the frame, the stamp its
+ * A figure record (schemas.luh.tech content/figure) is drawn the same on every surface: the frame, the stamp its
  * register requires, and its figure body, in the host brand's theme. Deterministic: no DOM, no clock, no
  * randomness, numbers formatted by fixed rules -- the same inputs give the same bytes on Node, in a browser and at
  * an Astro build. The package carries code only; records, data and brand values come from the host.

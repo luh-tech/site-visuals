@@ -27,7 +27,7 @@
     "./lib/*": "./src/lib/*"
   },
   "scripts": {
-    "test": "node --experimental-strip-types --test test/*.test.mjs && npm test -w @luhtech/figures"
+    "test": "node --experimental-strip-types --test test/*.test.mjs && npm test -w @luhtech/figures && node scripts/check-public-text.mjs"
   },
   "peerDependencies": {
     "astro": "^7.2",

@@ -42,6 +42,10 @@ const strip = (node, isMap = false) => {
 };
 const publicText = (text) => JSON.stringify(strip(JSON.parse(text)));
 
+// The venture list stays in the registry, which checks it; the public package types a venture id as a string
+// (L4 2026-12-03: "Leave it out"). Every $ref to the venture enum compiles to string.
+const VENTURE_ENUM = /^https:\/\/schemas\.luh\.tech\/_enums\/venture\.enum\.json(#.*)?$/;
+
 const ectropy = {
   order: 1,
   canRead: /^https:\/\/schemas\.ectropy\.ai\//,
@@ -51,7 +55,8 @@ const ectropy = {
 const local = {
   order: 1,
   canRead: /^https:\/\/schemas\.luh\.tech\//,
-  read: (file) => publicText(readFileSync(join(SR, "schemas", file.url.replace("https://schemas.luh.tech/", "").split("#")[0]), "utf8")),
+  read: (file) => VENTURE_ENUM.test(file.url) ? JSON.stringify({ type: "string" })
+    : publicText(readFileSync(join(SR, "schemas", file.url.replace("https://schemas.luh.tech/", "").split("#")[0]), "utf8")),
 };
 const out = join(here, "..", "src", "generated");
 mkdirSync(out, { recursive: true });

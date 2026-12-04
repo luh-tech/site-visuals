@@ -1,5 +1,5 @@
 /**
- * The render theme: a host brand's chart roles and faces (schema-registry brand-identity color.chart and
+ * The render theme: a host brand's chart roles and faces (schemas.luh.tech brand-identity color.chart and
  * typography.figure, the brand's canonical home) and the market families register, which colours and orders
  * markets the same on every host (decision d-2026-10-16-lb-figure-kit-architecture).
  */

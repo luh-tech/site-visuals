@@ -55,7 +55,7 @@ export type Figure = {
       ) &
       string)[]
   ];
-  owningVenture: Venture;
+  owningVenture: string;
   diagram: Diagram;
   meta: {
     createdAt: string;
@@ -63,21 +63,6 @@ export type Figure = {
     author: string;
   };
 };
-export type Venture =
-  | "ectropy"
-  | "jobsitecontrol"
-  | "hilja"
-  | "qullqa"
-  | "raizal"
-  | "replique"
-  | "viiva"
-  | "luhtech-business"
-  | "ohjaus"
-  | "siltana"
-  | "pelto"
-  | "jscone"
-  | "luhtech"
-  | "desconops";
 export type Diagram = {
   [k: string]: unknown;
 } & {

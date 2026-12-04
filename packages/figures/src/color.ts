@@ -1,5 +1,5 @@
 /**
- * Colour arithmetic, ported from schema-registry tools/figure_palette.py so a line or a lightness step computed
+ * Colour arithmetic, ported from the registry's figure palette tool so a line or a lightness step computed
  * here is the one the registry's tests check: OKLab/OKLCH <-> sRGB (Bjorn Ottosson), WCAG 2.2 relative luminance
  * and contrast, and a fill's line -- the same hue darkened (or lightened on a dark surface) to a contrast ratio.
  */

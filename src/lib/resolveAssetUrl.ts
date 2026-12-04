@@ -5,7 +5,7 @@
  * CDN-fronted, and every real asset already in it follows this exact key
  * convention -- confirmed live this session against 15 real objects and the
  * identical hardcoded pattern already used in
- * Ectropy-Business/apps/marketing-site/src/layouts/Layout.astro and
+ * the Ectropy marketing site's layout and
  * src/pages/index.astro. This function makes that convention a single named
  * place instead of a repeated string literal.
  *
@@ -31,7 +31,7 @@ const BANK_TYPE_DIR: Record<BankType, string> = {
 /**
  * Matches asset-bank.schema.json's real mimeType enum
  * (image/svg+xml, image/png, image/jpeg, image/webp, image/avif) and its
- * MIME_TO_EXT mapping in Ectropy-Business/scripts/ingest-asset-bank.py.
+ * asset-bank ingest tool's MIME_TO_EXT mapping.
  */
 export type AssetExt = "svg" | "png" | "jpg" | "webp" | "avif";
 

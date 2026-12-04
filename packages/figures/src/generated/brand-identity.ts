@@ -2,11 +2,11 @@
 
 export type BrandIdentity = {
   $schema: "https://schemas.luh.tech/portfolio/brand-identity.schema.json";
-  brandId: Venture | TenantBrandId;
+  brandId: TenantBrandId;
   entityType: "holding" | "venture" | "subBrand" | "standard" | "tenant";
   whiteLabel?: WhiteLabelBlock;
-  parentBrandId?: Venture2;
-  stewardBrandId?: Venture3;
+  parentBrandId?: string;
+  stewardBrandId?: string;
   identity: IdentityBlock;
   color: ColorBlock;
   typography?: TypographyBlock;
@@ -21,72 +21,12 @@ export type BrandIdentity = {
   meta: AuditInfo;
   graphMetadata?: GraphMetadata;
 };
-export type Venture =
-  | "ectropy"
-  | "jobsitecontrol"
-  | "hilja"
-  | "qullqa"
-  | "raizal"
-  | "replique"
-  | "viiva"
-  | "luhtech-business"
-  | "ohjaus"
-  | "siltana"
-  | "pelto"
-  | "jscone"
-  | "luhtech"
-  | "desconops";
 export type TenantBrandId = string;
-export type Venture1 =
-  | "ectropy"
-  | "jobsitecontrol"
-  | "hilja"
-  | "qullqa"
-  | "raizal"
-  | "replique"
-  | "viiva"
-  | "luhtech-business"
-  | "ohjaus"
-  | "siltana"
-  | "pelto"
-  | "jscone"
-  | "luhtech"
-  | "desconops";
-export type Venture2 =
-  | "ectropy"
-  | "jobsitecontrol"
-  | "hilja"
-  | "qullqa"
-  | "raizal"
-  | "replique"
-  | "viiva"
-  | "luhtech-business"
-  | "ohjaus"
-  | "siltana"
-  | "pelto"
-  | "jscone"
-  | "luhtech"
-  | "desconops";
-export type Venture3 =
-  | "ectropy"
-  | "jobsitecontrol"
-  | "hilja"
-  | "qullqa"
-  | "raizal"
-  | "replique"
-  | "viiva"
-  | "luhtech-business"
-  | "ohjaus"
-  | "siltana"
-  | "pelto"
-  | "jscone"
-  | "luhtech"
-  | "desconops";
 export type OklchColor = string;
 export type ThemeRole = string;
 
 export interface WhiteLabelBlock {
-  poweredBy: Venture1;
+  poweredBy: string;
   endorsement: string;
   audience: "private" | "public";
   grant: {

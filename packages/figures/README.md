@@ -15,7 +15,7 @@ const svg = render(figureRecord, data, theme, { number: 2 });         // determi
 - **Deterministic**: no DOM, no clock, no randomness — the same inputs give the same bytes in Node, a browser and an Astro build.
 - **Accessible as drawn**: `role="img"` with the record's title and long description; `dataTable()` emits the table the record names.
 
-Drawn in 0.1: `ring-comparison`, `ring-section`, `ring-series`, `record-readings`, `lever`. Every other type renders its frame with a "not drawn yet" body.
+Drawn in 0.2: `ring-comparison`, `ring-section`, `ring-series`, `record-readings`, `lever`, and `venture-loops` (content/page 2.11.0): the DesConOps loops with each venture at its part of the line and the record beneath. Its data names no venture; the host passes `ventures` (each brandRef's name and the relationship line from the section's crossLinks) in the render options, and a brand it does not pass is an error. Every other type renders its frame with a "not drawn yet" body.
 
 Adapters: `@luhtech/figures/react` (`<Figure>`, `<LeverFigure>`) and `@luhtech/figures/astro` (`Figure.astro`).
 

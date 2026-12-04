@@ -1,0 +1,26 @@
+{
+  "$schema": "https://schemas.luh.tech/content/figure.schema.json",
+  "figureId": "fixture-venture-loops",
+  "title": "One record. Three loops. A venture at each crossing.",
+  "alt": "Three loops, design, construct and operate, joined by two releases, with a venture placed at each part and one record beneath all three.",
+  "longDescription": "A test fixture: five placements on the loops and releases, a record beneath, and three listed ventures. Names and lines come from the test's ventures map, never from the record.",
+  "audience": ["public"],
+  "diagram": {
+    "diagramId": "fixture-venture-loops",
+    "diagramType": "venture-loops",
+    "caption": "Each venture works at one part of the line, on one shared record.",
+    "data": {
+      "placements": [
+        { "brandRef": "alpha", "at": "requirement" },
+        { "brandRef": "bravo", "at": "issue-for-construction" },
+        { "brandRef": "charlie", "at": "construct" },
+        { "brandRef": "delta", "at": "verify" },
+        { "brandRef": "echo", "at": "handover" },
+        { "brandRef": "echo", "at": "operate" }
+      ],
+      "record": { "brandRef": "record" },
+      "listed": ["foxtrot", "golf"]
+    }
+  },
+  "meta": { "createdAt": "2026-12-03T00:00:00Z", "lastUpdated": "2026-12-03T00:00:00Z" }
+}

@@ -286,3 +286,97 @@ export function notDrawnYet(type: string, t: Theme, width: number): Body {
     height: 72,
   };
 }
+
+/** A venture on the line: the name and relationship line the host reads from the section's crossLinks. */
+export interface Venture {
+  name: string;
+  line: string;
+}
+export interface VentureLoopsData {
+  placements: { brandRef: string; at: string }[];
+  record: { brandRef: string };
+  listed?: string[];
+}
+/** The DesConOps edition's loops and steps, in order; the two releases are steps between the loops. */
+const SLOTS = [
+  { id: "design", label: "Design", kind: "loop", steps: ["design", "requirement", "model", "test", "coordinate"] },
+  { id: "issue-for-construction", label: "Release 1: issue for construction", kind: "release", steps: ["issue-for-construction"] },
+  { id: "construct", label: "Construct", kind: "loop", steps: ["construct", "plan", "build", "verify", "capture"] },
+  { id: "handover", label: "Release 2: handover", kind: "release", steps: ["handover"] },
+  { id: "operate", label: "Operate", kind: "loop", steps: ["operate", "run-and-monitor", "learn"] },
+] as const;
+
+/**
+ * venture-loops (content/page 2.11.0): the three loops as one line with the two releases as gates on it, each
+ * venture under the part of the line it works at, and the one record as a band beneath all three. The data names
+ * no venture: every name and line comes from `ventures`, which the host builds from the section's crossLinks, and a
+ * brand the host does not give is an error, never a blank.
+ */
+export function ventureLoops(d: VentureLoopsData, t: Theme, width: number, ventures: Record<string, Venture> = {}): Body {
+  const need = (b: string): Venture => {
+    const v = ventures[b];
+    if (!v) throw new Error(`venture-loops: no crossLinks entry for ${b}`);
+    return v;
+  };
+  const gap = 8;
+  const colW = (width - gap * (SLOTS.length - 1)) / SLOTS.length;
+  const out: string[] = [];
+  const bandY = 18;
+  const bandH = 28;
+  SLOTS.forEach((s, i) => {
+    const x = i * (colW + gap);
+    out.push(
+      `<text x="${n(x)}" y="11" font-size="10.5" letter-spacing=".06em" ${font(t.fonts.stamp)} fill="${t.muted}">${esc(s.kind === "release" ? `RELEASE ${s.id === "handover" ? 2 : 1}` : "LOOP")}</text>`,
+    );
+    if (s.kind === "loop") {
+      out.push(`<rect x="${n(x)}" y="${bandY}" width="${n(colW)}" height="${bandH}" rx="${bandH / 2}" ${markAttrs(t.series)}/>`);
+      out.push(
+        `<text x="${n(x + colW / 2)}" y="${bandY + 18}" text-anchor="middle" font-size="12.5" font-weight="600" ${font(t.fonts.label)} fill="${t.ink}">${esc(s.label)}</text>`,
+      );
+    } else {
+      const cx = x + colW / 2;
+      out.push(`<line x1="${n(x - gap)}" y1="${bandY + bandH / 2}" x2="${n(x + colW + gap)}" y2="${bandY + bandH / 2}" stroke="${t.series.line}" stroke-width="2"/>`);
+      out.push(`<path d="M${n(cx)},${bandY - 2} l${bandH / 2 + 2},${bandH / 2 + 2} l-${bandH / 2 + 2},${bandH / 2 + 2} l-${bandH / 2 + 2},-${bandH / 2 + 2}z" ${markAttrs(t.accent)}/>`);
+    }
+  });
+  let colBottom = bandY + bandH + 10;
+  SLOTS.forEach((s, i) => {
+    const x = i * (colW + gap);
+    let y = bandY + bandH + 12;
+    if (s.kind === "release") {
+      const rl = textBlock(wrap(s.label.replace(/^Release \d: /, ""), colW, 11), x, y, 11, 14, `${font(t.fonts.label)} fill="${t.muted}"`);
+      out.push(rl.svg);
+      y += rl.height + 8;
+    }
+    for (const p of d.placements ?? []) {
+      if (!(s.steps as readonly string[]).includes(p.at)) continue;
+      const v = need(p.brandRef);
+      out.push(`<line x1="${n(x)}" y1="${y}" x2="${n(x + colW)}" y2="${y}" stroke="${t.ink}" stroke-width="1.5"/>`);
+      const nm = textBlock(wrap(v.name, colW, 13.5, 0.6), x, y + 3, 13.5, 17, `font-weight="600" ${font(t.fonts.title)} fill="${t.ink}"`);
+      out.push(nm.svg);
+      y += 3 + nm.height + 4;
+      const ln = textBlock(wrap(v.line, colW, 11.5), x, y, 11.5, 15, `${font(t.fonts.label)} fill="${t.ink}"`);
+      out.push(ln.svg);
+      y += ln.height + 12;
+    }
+    colBottom = Math.max(colBottom, y);
+  });
+  const rec = need(d.record.brandRef);
+  const ry = colBottom + 4;
+  const recLines = wrap(rec.line, width - 24, 12);
+  const rh = 14 + 17 + recLines.length * 16 + 10;
+  out.push(`<rect x="0" y="${n(ry)}" width="${width}" height="${n(rh)}" rx="6" ${markAttrs(t.planGhost)}/>`);
+  out.push(
+    `<text x="12" y="${n(ry + 12)}" font-size="10.5" letter-spacing=".06em" ${font(t.fonts.stamp)} fill="${t.muted}">THE RECORD BENEATH ALL THREE LOOPS</text>`,
+  );
+  out.push(textBlock([rec.name], 12, ry + 14, 14, 17, `font-weight="600" ${font(t.fonts.title)} fill="${t.ink}"`).svg);
+  out.push(textBlock(recLines, 12, ry + 14 + 17 + 2, 12, 16, `${font(t.fonts.label)} fill="${t.ink}"`).svg);
+  let y = ry + rh + 12;
+  const listed = (d.listed ?? []).map((b) => need(b).name);
+  if (listed.length) {
+    const ll = textBlock(wrap(`Also in the portfolio: ${listed.join(" · ")}`, width, 12), 0, y, 12, 16, `${font(t.fonts.label)} fill="${t.muted}"`);
+    out.push(ll.svg);
+    y += ll.height + 4;
+  }
+  return { svg: out.join(""), height: Math.ceil(y) };
+}

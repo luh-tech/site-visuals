@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { findings } from "../scripts/check-public-text.mjs";
+import { findings, packEntry } from "../scripts/check-public-text.mjs";
 
 const rules = (text) => findings("f", text).map((f) => f.split(": ")[1]);
 
@@ -12,3 +12,7 @@ test("a private repository by bare name is refused", () => assert.deepEqual(rule
 test("this repository is allowed", () => assert.deepEqual(rules("git+https://github.com/luh-tech/site-visuals.git"), []));
 test("the kit's two public ids are allowed", () => assert.deepEqual(rules("(d-2026-10-16-bt-figure-kit)"), []));
 test("a venture enum list is refused", () => assert.ok(rules(`type V = "ectropy" | "pelto" | "jscone";`).every((r) => r === "venture enum value")));
+
+test("npm 11's pack output (an array) is read", () => assert.equal(packEntry([{ files: [{ path: "a" }] }]).files.length, 1));
+test("npm 12's pack output (keyed by name) is read", () => assert.equal(packEntry({ "@luhtech/figures": { files: [{ path: "a" }] } }).files.length, 1));
+test("pack output with no files is refused", () => assert.throws(() => packEntry({})));

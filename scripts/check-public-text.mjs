@@ -29,9 +29,17 @@ export function findings(file, text) {
   return out;
 }
 
+// npm 11 prints `npm pack --json` as an array of packs; npm 12 as an object keyed by package name. publish.yml
+// installs npm@latest, CI the runner's npm: both shapes are read.
+export function packEntry(parsed) {
+  const pack = Array.isArray(parsed) ? parsed[0] : Object.values(parsed ?? {})[0];
+  if (!pack || !Array.isArray(pack.files)) throw new Error("npm pack --json: no files listed");
+  return pack;
+}
+
 function packed(root, workspace) {
   const args = ["pack", "--dry-run", "--json", ...(workspace ? ["-w", workspace] : [])];
-  const [pack] = JSON.parse(execFileSync("npm", args, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }));
+  const pack = packEntry(JSON.parse(execFileSync("npm", args, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] })));
   const base = workspace ? join(root, "packages", workspace.split("/")[1]) : root;
   return pack.files.map((f) => join(base, f.path));
 }

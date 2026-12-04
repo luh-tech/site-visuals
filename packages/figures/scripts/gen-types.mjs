@@ -1,8 +1,11 @@
 // Generates src/generated/*.ts from schema-registry's canonical schemas, so a record that validates against the
 // registry is a record the kit's types accept (d-2026-10-16-bt-figure-kit OUT-1). Reads a local schema-registry
 // checkout at the tag the kit pins; https://schemas.luh.tech/<path> references resolve to <checkout>/schemas/<path>.
+// The Ectropy open standard's references (https://schemas.ectropy.ai/<path>, e.g. the units a page figure's measure
+// uses since content/page 2.9.0) resolve to ECTROPY_DOMAIN, a checkout of Ectropy-ai/schemas at the commit the
+// registry pins in schemas/_meta/ectropy-domain.json -- refused at any other commit, never fetched live.
 //
-//   SR_ROOT=../../../schema-registry npm run gen:types -w @luhtech/figures
+//   SR_ROOT=../../../schema-registry ECTROPY_DOMAIN=../../../ectropy-schemas npm run gen:types -w @luhtech/figures
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -15,6 +18,17 @@ if (!SR) throw new Error("SR_ROOT: a schema-registry checkout");
 const PIN = JSON.parse(readFileSync(join(here, "..", "package.json"), "utf8")).luhtech.schemaRegistryTag;
 const at = execFileSync("git", ["-C", SR, "describe", "--tags", "--exact-match", "HEAD"], { encoding: "utf8" }).trim();
 if (at !== PIN) throw new Error(`schema-registry checkout is at ${at}, the kit pins ${PIN}`);
+
+const ED = process.env.ECTROPY_DOMAIN;
+if (!ED) throw new Error("ECTROPY_DOMAIN: an Ectropy-ai/schemas checkout at the registry's pin");
+const edPin = JSON.parse(readFileSync(join(SR, "schemas", "_meta", "ectropy-domain.json"), "utf8")).sourcePinnedSha;
+const edAt = execFileSync("git", ["-C", ED, "rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+if (edAt !== edPin) throw new Error(`Ectropy-ai/schemas checkout is at ${edAt}, the registry pins ${edPin}`);
+const ectropy = {
+  order: 1,
+  canRead: /^https:\/\/schemas\.ectropy\.ai\//,
+  read: (file) => readFileSync(join(ED, file.url.replace("https://schemas.ectropy.ai/", "").split("#")[0]), "utf8"),
+};
 
 const local = {
   order: 1,
@@ -35,7 +49,7 @@ for (const [name, path] of [
   const ts = await compile(schema, name, {
     bannerComment: banner,
     cwd: join(SR, "schemas", dirname(path)),
-    $refOptions: { resolve: { http: local, file: { order: 2 } } },
+    $refOptions: { resolve: { http: local, ectropy, file: { order: 2 } } },
     additionalProperties: false,
     style: { singleQuote: false },
   });

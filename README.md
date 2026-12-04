@@ -7,7 +7,7 @@ This repo is an npm workspace that publishes two public packages to npmjs.com (A
 | Package | Path | Current | Release tag |
 |---|---|---|---|
 | `@luhtech/site-visuals` | repo root (`src/`) | 0.2.0 | `site-visuals-v*` |
-| `@luhtech/figures` | `packages/figures/` | 0.1.2 | `figures-v*` |
+| `@luhtech/figures` | `packages/figures/` | 0.2.0 | `figures-v*` |
 
 `@luhtech/figures` is the holdings' figure kit -- deterministic SVG from a schema-registry `content/figure` record, with React and Astro adapters; see [`packages/figures/README.md`](packages/figures/README.md). `@luhtech/site-template` depends on it (0.19.0+) to draw a diagram that names a `figureRef`.
 

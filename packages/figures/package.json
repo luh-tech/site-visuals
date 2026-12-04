@@ -1,6 +1,6 @@
 {
   "name": "@luhtech/figures",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "The holdings' figure kit: one grammar core that draws a figure record the same on every surface -- deterministic SVG from a schema-registry figure record, its data and the host brand's theme, with React and Astro adapters.",
   "type": "module",
   "license": "Apache-2.0",
@@ -62,6 +62,6 @@
     "react-dom": "19.3.0"
   },
   "luhtech": {
-    "schemaRegistryTag": "v29"
+    "schemaRegistryTag": "v40"
   }
 }

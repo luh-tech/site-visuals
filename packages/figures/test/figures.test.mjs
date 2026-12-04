@@ -140,3 +140,34 @@ test("a figure scales down to fit its container and never widens the page", () =
   const svg = render(figures["ring-comparison"], undefined, lb);
   assert.match(svg, /^<svg [^>]*style="display:block;max-width:100%;height:auto"/);
 });
+
+// d-2026-12-03-lb-portfolio-figure (site-visuals child): venture-loops draws names and lines the host reads from
+// the section's crossLinks; the record names no venture, and a brand the host does not give fails loudly.
+const loops = read("venture-loops.json");
+const ventures = Object.fromEntries(
+  ["alpha", "bravo", "charlie", "delta", "echo", "record", "foxtrot", "golf"].map((b) => [b, { name: `Name ${b}`, line: `${b} works at one part of the line.` }]),
+);
+
+test("venture-loops draws every placed, record and listed name from the host's crossLinks", () => {
+  assert.ok(DRAWN.includes("venture-loops"));
+  const svg = render(loops, undefined, lb, { number: 3, ventures });
+  for (const b of Object.keys(ventures)) assert.ok(svg.includes(`Name ${b}`), b);
+  assert.match(svg, /THE RECORD BENEATH ALL THREE LOOPS/);
+  assert.match(svg, /Also in the portfolio: Name foxtrot · Name golf/);
+  assert.ok(!JSON.stringify(loops.diagram.data).includes("Name "), "the record stores no name");
+  assert.equal(render(loops, undefined, lb, { number: 3, ventures }), svg, "deterministic");
+});
+
+test("venture-loops refuses a brand its crossLinks do not carry", () => {
+  const { echo, ...missing } = ventures;
+  assert.throws(() => render(loops, undefined, lb, { ventures: missing }), /no crossLinks entry for echo/);
+  assert.throws(() => render(loops, undefined, lb), /no crossLinks entry for alpha/);
+});
+
+test("venture-loops golden bytes, two brands", () => {
+  const goldenPath = new URL("golden-venture-loops.json", import.meta.url);
+  const got = {};
+  for (const brand of ["luhtech-business", "ectropy"]) got[brand] = sha(render(loops, undefined, buildTheme(brands[brand], families, cells), { number: 1, ventures }));
+  if (process.env.UPDATE_GOLDEN || !existsSync(goldenPath)) writeFileSync(goldenPath, JSON.stringify(got, null, 2) + "\n");
+  assert.deepEqual(got, JSON.parse(readFileSync(goldenPath, "utf8")));
+});

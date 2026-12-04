@@ -44,7 +44,8 @@ const STACKS: Record<string, string> = {
 };
 
 function face(brand: BrandIdentity, role: "display" | "body" | "mono"): string {
-  const family = brand.typography[role].family;
+  // buildTheme refuses a brand without typography before any face is read (brand-identity 1.13.0 makes it optional).
+  const family = brand.typography![role].family;
   return `'${family}', ${role === "mono" ? STACKS.mono : STACKS.sans}`;
 }
 
@@ -84,7 +85,7 @@ export function buildTheme(
 ): Theme {
   const chart = brand.color.chart;
   if (!chart) throw new Error(`${brand.brandId} has no color.chart: it does not host figures yet`);
-  if (!brand.typography.figure) throw new Error(`${brand.brandId} has no typography.figure`);
+  if (!brand.typography?.figure) throw new Error(`${brand.brandId} has no typography.figure`);
   const s = chart.surfaces[mode];
   const roles = brand.typography.figure;
   // The draft or series colour: the brand's primary, unless it is near-neutral (a near-black primary reads as

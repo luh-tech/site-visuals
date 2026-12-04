@@ -22,7 +22,7 @@ export { contrast, lineFor } from "./color.js";
 export type * from "./figures.js";
 
 /** The figure types this version draws; every other slug renders its frame with a "not drawn yet" body. */
-export const DRAWN = ["ring-comparison", "ring-section", "ring-series", "record-readings", "lever"] as const;
+export const DRAWN = ["ring-comparison", "ring-section", "ring-series", "record-readings", "lever", "venture-loops"] as const;
 
 type Diagram = {
   diagramId?: string;
@@ -68,6 +68,11 @@ export interface RenderOptions {
   width?: number;
   /** The FIG mark's number on this surface, e.g. 2 -> "FIG 2". */
   number?: number;
+  /**
+   * venture-loops only: each brandRef's name and relationship line, which the host reads from the page section's
+   * crossLinks (the only place a sibling may be named). The figure's data names no venture.
+   */
+  ventures?: Record<string, F.Venture>;
 }
 
 const slug = (id: string) => id.split(":").pop()!.replace(/[^a-z0-9-]/g, "-");
@@ -88,6 +93,8 @@ export function render(figure: Figure, data: unknown, theme: Theme, opts: Render
         return F.recordReadings(d, theme, w);
       case "lever":
         return F.lever(d, theme, w);
+      case "venture-loops":
+        return F.ventureLoops(d, theme, w, opts.ventures);
       default:
         return F.notDrawnYet(type, theme, w);
     }

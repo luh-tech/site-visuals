@@ -255,7 +255,7 @@ export function lever(d: LeverData, t: Theme, width: number): Body {
     const sx = scaleLinear().domain([l.min, l.max]).range([0, width]).clamp(true);
     out.push(`<text x="0" y="${y + 14}" font-size="13" font-weight="600" ${font(t.fonts.label)} fill="${t.ink}">${esc(l.label)}</text>`);
     out.push(
-      `<text x="${width}" y="${y + 14}" text-anchor="end" font-size="12.5" ${font(t.fonts.stamp)} fill="${isMoved ? t.accent.line : t.ink}">${esc(fmt(l.value, l.unit))}</text>`,
+      `<text x="${width}" y="${y + 14}" text-anchor="end" font-size="12.5" ${font(t.fonts.stamp)} fill="${isMoved ? t.accentText : t.ink}">${esc(fmt(l.value, l.unit))}</text>`,
     );
     const ty = y + 26;
     out.push(`<rect x="0" y="${ty - 2}" width="${width}" height="4" rx="2" fill="${t.grid}"/>`);
@@ -329,9 +329,9 @@ export function ventureLoops(d: VentureLoopsData, t: Theme, width: number, ventu
       `<text x="${n(x)}" y="11" font-size="10.5" letter-spacing=".06em" ${font(t.fonts.stamp)} fill="${t.muted}">${esc(s.kind === "release" ? `RELEASE ${s.id === "handover" ? 2 : 1}` : "LOOP")}</text>`,
     );
     if (s.kind === "loop") {
-      out.push(`<rect x="${n(x)}" y="${bandY}" width="${n(colW)}" height="${bandH}" rx="${bandH / 2}" ${markAttrs(t.series)}/>`);
+      out.push(`<rect x="${n(x)}" y="${bandY}" width="${n(colW)}" height="${bandH}" rx="${bandH / 2}" ${markAttrs({ fill: t.seriesPill, line: t.series.line })}/>`);
       out.push(
-        `<text x="${n(x + colW / 2)}" y="${bandY + 18}" text-anchor="middle" font-size="12.5" font-weight="600" ${font(t.fonts.label)} fill="${t.ink}">${esc(s.label)}</text>`,
+        `<text x="${n(x + colW / 2)}" y="${bandY + 18}" text-anchor="middle" font-size="12.5" font-weight="600" ${font(t.fonts.label)} fill="${t.onSeries}">${esc(s.label)}</text>`,
       );
     } else {
       const cx = x + colW / 2;
@@ -365,7 +365,8 @@ export function ventureLoops(d: VentureLoopsData, t: Theme, width: number, ventu
   const ry = colBottom + 4;
   const recLines = wrap(rec.line, width - 24, 12);
   const rh = 14 + 17 + recLines.length * 16 + 10;
-  out.push(`<rect x="0" y="${n(ry)}" width="${width}" height="${n(rh)}" rx="6" ${markAttrs(t.planGhost)}/>`);
+  // The band sits on the theme surface with the ghost colour as its edge, so its ink text reads in both modes.
+  out.push(`<rect x="0" y="${n(ry)}" width="${width}" height="${n(rh)}" rx="6" fill="${t.surface}" stroke="${t.planGhost.line}" stroke-width="1.5"/>`);
   out.push(
     `<text x="12" y="${n(ry + 12)}" font-size="10.5" letter-spacing=".06em" ${font(t.fonts.stamp)} fill="${t.muted}">THE RECORD BENEATH ALL THREE LOOPS</text>`,
   );

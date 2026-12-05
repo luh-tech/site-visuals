@@ -24,7 +24,14 @@ export interface Theme {
   mode: "light" | "dark";
   surface: string;
   ink: string;
+  /** Secondary text: the chart axis colour moved in lightness until it reads at 4.5:1 on this mode's surface. */
   muted: string;
+  /** Text drawn on the series fill: ink or surface, whichever reads better against it. */
+  onSeries: string;
+  /** The fill behind onSeries text: the series fill, moved in lightness only if needed for 4.5:1. */
+  seriesPill: string;
+  /** Text drawn in the accent colour: the accent line moved until it reads at 4.5:1 on this mode's surface. */
+  accentText: string;
   planGhost: Pair;
   accent: Pair;
   changeUp: Pair;
@@ -77,6 +84,11 @@ export function marketSwatches(families: MarketFamilies, cells: MarketCell[]): R
 }
 
 /** families and cells are needed only by figures that draw markets; without them, markets is empty. */
+/** Ink or surface, whichever reads better on the series fill. */
+function onSeriesText(ink: string, surface: string, fill: string): string {
+  return contrast(ink, fill) >= contrast(surface, fill) ? ink : surface;
+}
+
 export function buildTheme(
   brand: BrandIdentity,
   families?: MarketFamilies,
@@ -99,7 +111,10 @@ export function buildTheme(
     mode,
     surface: s.surface.hex,
     ink: s.ink.hex,
-    muted: chart.axis.hex,
+    muted: lineFor(chart.axis.hex, s.surface.hex, 4.5),
+    onSeries: onSeriesText(s.ink.hex, s.surface.hex, seriesFill),
+    seriesPill: lineFor(seriesFill, onSeriesText(s.ink.hex, s.surface.hex, seriesFill), 4.5),
+    accentText: lineFor(pair(chart.accent).line, s.surface.hex, 4.5),
     planGhost: pair(chart.planGhost),
     accent: pair(chart.accent),
     changeUp: pair(chart.changeUp),

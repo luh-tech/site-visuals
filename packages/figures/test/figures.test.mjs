@@ -171,3 +171,39 @@ test("venture-loops golden bytes, two brands", () => {
   if (process.env.UPDATE_GOLDEN || !existsSync(goldenPath)) writeFileSync(goldenPath, JSON.stringify(got, null, 2) + "\n");
   assert.deepEqual(got, JSON.parse(readFileSync(goldenPath, "utf8")));
 });
+
+// Every drawn text reads against what it is drawn on, in both modes: 4.5:1, or 3:1 at 18.66px bold or 24px and up.
+// What a text sits on is the last filled rect drawn before it that contains its anchor point, else the theme surface.
+function textContrastFailures(svg, t) {
+  const rects = [];
+  const fails = [];
+  const tokens = svg.match(/<rect\b[^>]*>|<text\b[^>]*>[\s\S]*?<\/text>/g) ?? [];
+  const num = (tag, a) => parseFloat((tag.match(new RegExp(`\\s${a}="([-0-9.]+)"`)) ?? [])[1] ?? "0");
+  for (const tok of tokens) {
+    if (tok.startsWith("<rect")) {
+      const fill = (tok.match(/\sfill="(#[0-9A-Fa-f]{6})"/) ?? [])[1];
+      if (fill) rects.push({ x: num(tok, "x"), y: num(tok, "y"), w: num(tok, "width"), h: num(tok, "height"), fill });
+      continue;
+    }
+    const fill = (tok.match(/\sfill="(#[0-9A-Fa-f]{6})"/) ?? [])[1];
+    if (!fill) continue;
+    const x = num(tok, "x"), y = num(tok, "y"), size = num(tok, "font-size") || 12;
+    const bold = /font-weight="(600|700|bold)"/.test(tok);
+    const under = [...rects].reverse().find((r) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h + size);
+    const bg = under ? under.fill : t.surface;
+    const need = size >= 24 || (size >= 18.66 && bold) ? 3 : 4.5;
+    const c = contrast(fill, bg);
+    if (c < need) fails.push(`${tok.replace(/<[^>]+>/g, "").trim().slice(0, 40)} ${fill} on ${bg} = ${c.toFixed(2)}`);
+  }
+  return fails;
+}
+
+test("every drawn text reads against what it sits on, light and dark, every figure, every brand", () => {
+  for (const mode of ["light", "dark"]) {
+    for (const brand of Object.keys(brands)) {
+      const t = buildTheme(brands[brand], families, cells, mode);
+      for (const [k, f] of Object.entries(figures)) assert.deepEqual(textContrastFailures(render(f, undefined, t, { number: 1 }), t), [], `${brand} ${mode} ${k}`);
+      assert.deepEqual(textContrastFailures(render(loops, undefined, t, { number: 1, ventures }), t), [], `${brand} ${mode} venture-loops`);
+    }
+  }
+});
